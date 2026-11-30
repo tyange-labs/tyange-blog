@@ -1,21 +1,12 @@
 <script setup lang="ts">
+import Footer from '~/components/ui/footer.vue'
 import Header from '~/components/ui/header.vue'
-import Sidebar from '~/components/ui/sidebar.vue'
-
-const sidebarStore = useSidebarStore()
-const { isOpen: isSidebarOpen } = storeToRefs(sidebarStore)
-
-const el = useTemplateRef<HTMLElement>('el')
-const { isScrolling } = useScroll(el)
 </script>
 
 <template>
-  <div class="drawer">
-    <input type="checkbox" class="drawer-toggle" :checked="isSidebarOpen">
-    <div ref="el" class="drawer-content">
-      <Header :is-scrolling="isScrolling" />
-      <slot />
-    </div>
-    <Sidebar />
+  <div class="mx-auto flex min-h-screen w-full max-w-[600px] flex-col px-6">
+    <Header />
+    <slot />
+    <Footer />
   </div>
 </template>

@@ -10,7 +10,7 @@ const props = defineProps<{
 
 const highlighted = await codeToHtml(
   props.code || '',
-  { lang: props.language ?? 'text', theme: 'dark-plus' },
+  { lang: props.language ?? 'text', theme: 'github-light' },
 )
 </script>
 
@@ -19,6 +19,14 @@ const highlighted = await codeToHtml(
 </template>
 
 <style scoped>
+.prose-pre {
+  background-color: var(--color-code);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
 .prose-pre :deep(code),
 .prose-pre :deep(pre) {
   background-color: transparent !important;

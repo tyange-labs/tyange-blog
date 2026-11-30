@@ -1,13 +1,78 @@
-/* eslint-ignore */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200..900&display=swap');
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
-@plugin "daisyui" {
-  themes: light --default;
+
+/* 디자인 토큰: Paper (Pretendard). 색과 글꼴은 여기서만 바꾼다. */
+@theme {
+  --font-sans:
+    'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Roboto, 'Noto Sans KR', 'Segoe UI',
+    'Malgun Gothic', sans-serif;
+  --font-mono: 'Monaspace Argon', ui-monospace, Menlo, monospace;
+
+  --color-paper: #faf7f2;
+  --color-ink: #2a2623;
+  --color-muted: #756c63;
+  --color-rule: #cfc6ba;
+  --color-accent: #9a3b26;
+  --color-code: #f1ece3;
 }
 
 html {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard Variable', Pretendard, Roboto, 'Noto Sans KR',
-    'Segoe UI', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  min-height: 100vh;
+}
+
+a,
+button {
+  transition: color 0.15s;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* 글 본문 */
+.prose-paper {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-bullets: var(--color-rule);
+  --tw-prose-hr: var(--color-rule);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-rule);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-pre-code: var(--color-ink);
+  --tw-prose-pre-bg: var(--color-code);
+  --tw-prose-th-borders: var(--color-rule);
+  --tw-prose-td-borders: var(--color-rule);
+
+  font-size: 1.125rem;
+  line-height: 2;
+  max-width: none;
+}
+
+.prose-paper :where(p, li):not(:where([class~='not-prose'] *)) {
+  line-height: 2;
+}
+
+.prose-paper :where(h1, h2, h3, h4):not(:where([class~='not-prose'] *)) {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.prose-paper :where(a):not(:where([class~='not-prose'] *)) {
+  text-underline-offset: 4px;
+}
+
+.prose-paper :where(img):not(:where([class~='not-prose'] *)) {
+  border-radius: 4px;
 }

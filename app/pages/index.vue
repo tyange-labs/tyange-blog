@@ -28,7 +28,7 @@ function handleChangeSelectedTags(tag?: string) {
 </script>
 
 <template>
-  <div class="mb-12 flex w-full flex-col gap-5">
+  <div class="flex w-full flex-col gap-11">
     <FilterWithTags :selected-tag="selectedTag" :tags="tagCounts" @handle-change-selected-tags="handleChangeSelectedTags" />
     <PostCard v-for="item in postList" :key="item.post_id" :item="item" />
   </div>

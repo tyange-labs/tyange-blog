@@ -1,80 +1,28 @@
 <script setup lang="ts">
 import type { PostListItem } from '~~/shared/types/post-list-item.types'
 
-defineProps<{ item: PostListItem }>()
+const props = defineProps<{ item: PostListItem }>()
 
-const tagsContainer = useTemplateRef('tagsContainer')
-const tags = useTemplateRef('tags')
-
-const showLeftShadow = ref(false)
-const showRightShadow = ref(false)
-
-let observer: IntersectionObserver | null = null
-
-watch(tags, () => {
-  if (!tags.value || tags.value.length === 0) {
-    return
-  }
-
-  const firstTag = tags.value[0]
-  const lastTag = tags.value[tags.value.length - 1]
-
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.target === firstTag) {
-        showLeftShadow.value = !entry.isIntersecting
-      }
-
-      if (entry.target === lastTag) {
-        showRightShadow.value = !entry.isIntersecting
-      }
-    })
-  }, {
-    root: tagsContainer.value,
-    threshold: 1.0,
-  })
-
-  if (firstTag) {
-    observer.observe(firstTag)
-  }
-
-  if (lastTag) {
-    observer.observe(lastTag)
-  }
+// '2026-11-27' → '2026년 11월 27일'
+const publishedLabel = computed(() => {
+  const [year, month, day] = props.item.published_at.split('-').map(Number)
+  return year && month && day ? `${year}년 ${month}월 ${day}일` : props.item.published_at
 })
 
-onUnmounted(() => {
-  if (observer) {
-    observer.disconnect()
-  }
-})
+const tagLabel = computed(() => props.item.tags.map(t => t.tag).join(', '))
 </script>
 
 <template>
-  <div class="w-full cursor-pointer rounded-lg border border-base-300 bg-base-100 p-6 hover:border-primary hover:shadow-lg transition-all">
-    <NuxtLink
-      class="w-full h-full"
-      :to="`/post/${item.post_id}`"
-    >
-      <h3 class="mb-2 text-lg font-bold text-base-content">
-        {{ item.title }}
-      </h3>
-      <p class="mb-4 text-base-content/70">
-        {{ item.description }}
-      </p>
-      <div
-        ref="tagsContainer"
-        class="flex gap-3 mt-3"
-      >
-        <span
-          v-for="tag in item.tags"
-          :key="tag.tag"
-          ref="tags"
-          class="badge badge-xs shadow-xs border border-gray-100"
-        >
-          {{ tag.tag }}
-        </span>
-      </div>
-    </NuxtLink>
-  </div>
+  <NuxtLink :to="`/post/${item.post_id}`" class="group flex flex-col gap-2">
+    <p class="text-xs text-muted">
+      <time :datetime="item.published_at">{{ publishedLabel }}</time>
+      <span v-if="tagLabel"> · {{ tagLabel }}</span>
+    </p>
+    <h2 class="text-2xl leading-snug font-bold text-ink group-hover:text-accent">
+      {{ item.title || '제목 없음' }}
+    </h2>
+    <p v-if="item.description" class="text-[15px] leading-relaxed text-muted">
+      {{ item.description }}
+    </p>
+  </NuxtLink>
 </template>

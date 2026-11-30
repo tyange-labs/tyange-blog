@@ -1,32 +1,32 @@
 <script setup lang="ts">
 import type { TagCount } from '~/composables/useCmsApi'
 
-const props = defineProps<{ selectedTag: string | null, tags: TagCount[] }>()
+defineProps<{ selectedTag: string | null, tags: TagCount[] }>()
 const emits = defineEmits<{ (e: 'handleChangeSelectedTags', tag?: string): void }>()
-
-const formRef = ref<HTMLFormElement | null>(null)
-
-watch(() => props.selectedTag, (val) => {
-  if (val === null) {
-    formRef.value?.reset()
-  }
-})
 </script>
 
 <template>
-  <form ref="formRef" class="filter">
-    <div v-if="tags.length > 0">
-      <input class="btn btn-xs btn-circle btn-soft btn-secondary" type="reset" value="×" @click="emits('handleChangeSelectedTags')">
-      <input
-        v-for="tag in tags"
-        :key="tag.tag"
-        :value="tag.tag"
-        class="btn btn-sm btn-soft btn-secondary rounded-3xl"
-        type="radio"
-        name="tag"
-        :aria-label="`${tag.tag} ${tag.count}`"
-        @click="emits('handleChangeSelectedTags', tag.tag)"
-      >
-    </div>
-  </form>
+  <nav v-if="tags.length > 0" aria-label="태그 필터" class="flex flex-wrap justify-center gap-x-[18px] gap-y-2 text-[13px]">
+    <button
+      type="button"
+      class="cursor-pointer"
+      :class="selectedTag === null ? 'font-medium text-accent' : 'text-muted hover:text-ink'"
+      :aria-pressed="selectedTag === null"
+      @click="emits('handleChangeSelectedTags')"
+    >
+      전체
+    </button>
+    <button
+      v-for="tag in tags"
+      :key="tag.tag"
+      type="button"
+      class="cursor-pointer"
+      :class="selectedTag === tag.tag ? 'font-medium text-accent' : 'text-muted hover:text-ink'"
+      :aria-pressed="selectedTag === tag.tag"
+      :title="`${tag.tag} ${tag.count}개`"
+      @click="emits('handleChangeSelectedTags', tag.tag)"
+    >
+      {{ tag.tag }}
+    </button>
+  </nav>
 </template>
