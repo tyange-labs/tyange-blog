@@ -17,7 +17,7 @@ Nuxt 4 + Vue 개인 블로그. bun 사용.
   - 빌드 뒤에 올린 글은 서버 nginx의 `try_files … /200.html` 대체로 SPA로 그린다. 블로그 nginx 설정은 저장소 밖(서버)에 있다.
   - CMS CORS 허용 목록에 `https://blog.tyange.com`이 있어야 한다(tyange-cms-api `main.rs`).
   - `rss.xml`은 tyange-cms-api `src/blog_feed.rs`(`GET /blog/rss.xml`)가 만들고 nginx가 `blog.tyange.com/rss.xml`을 넘긴다. `sitemap.xml`·`robots.txt`는 빌드 때 만든다.
-- 블로그에 숨길 태그는 `shared/constants/hidden-tags.ts`의 `HIDDEN_TAGS`(현재 `['lovelog']`), `hasHiddenTag`로 목록/sitemap/개별페이지/prerender 대상에서 필터링. 태그 버튼·개수는 CMS `/tags`가 아니라 보이는 글 목록에서 센다(`countTags`) — `/tags`는 숨김 글·초안까지 센다.
+- 블로그에 숨길 태그는 `shared/constants/hidden-tags.ts`의 `HIDDEN_TAGS`(현재 `['lovelog']`), `hasHiddenTag`로 목록/sitemap/개별페이지/prerender 대상에서 필터링. 태그 버튼·개수는 CMS `/tags`가 아니라 보이는 글 목록에서 센다(`countTags`) — `/tags`는 숨김 글·초안까지 센다. 버튼은 general 분류 + `dev` 태그만(`EXTRA_FILTER_TAGS`, 2026-11-30 사용자 결정) — dev 분류 세부 태그(React 등)는 대부분 글 1개라 글 하단 이름표로만 둔다.
   RSS는 cms-api `BLOG_HIDDEN_TAGS`가 따로 거르므로 둘을 함께 고친다.
 - 회사 망(TLS 검사 프록시)에서 `bun add`가 `SELF_SIGNED_CERT_IN_CHAIN`이면 키체인 루트를 PEM으로 뽑아 `NODE_EXTRA_CA_CERTS`로 넘긴다
   (`security find-certificate -a -p /Library/Keychains/System.keychain /System/Library/Keychains/SystemRootCertificates.keychain`).

@@ -33,12 +33,20 @@ export function useCmsApi() {
   return { fetchPosts, fetchPost }
 }
 
-// 글 목록에 달린 general 태그를 세어 많은 순(같으면 이름순)으로.
+// 필터 버튼에 보일 태그: general 분류 전부 + 글을 크게 나누는 dev 태그.
+// React·Nuxt 같은 dev 분류 세부 태그는 버튼으로 두지 않고 글 하단 이름표로만 보인다(대부분 글 1개라 필터로 쓸모가 적다).
+const EXTRA_FILTER_TAGS = ['dev']
+
+function isFilterTag(tag: string, category: string): boolean {
+  return category === 'general' || EXTRA_FILTER_TAGS.includes(tag)
+}
+
+// 글 목록에 달린 필터 태그를 세어 많은 순(같으면 이름순)으로.
 export function countTags(posts: PostListItem[]): TagCount[] {
   const counts = new Map<string, number>()
   for (const post of posts) {
     for (const { tag, category } of post.tags) {
-      if (category === 'general')
+      if (isFilterTag(tag, category))
         counts.set(tag, (counts.get(tag) ?? 0) + 1)
     }
   }
