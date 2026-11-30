@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import type { PostListItem } from '~~/shared/types/post-list-item.types'
-import type { CMSResponse } from '~~/shared/types/response.types'
 import FilterWithTags from '~/components/filter-with-tags.vue'
 import PostCard from '~/components/post-card.vue'
 
 const selectedTag = ref<string | null>(null)
 
-const { data } = await useFetch<CMSResponse<{ posts: PostListItem[] }>>('/api/posts')
+const { fetchPosts } = useCmsApi()
+const { data } = await useLiveData('posts', fetchPosts)
 
 const postList = computed<PostListItem[]>(() => {
-  const posts = data.value?.data.posts ?? []
+  const posts = data.value ?? []
   if (!selectedTag.value) return posts
   return posts.filter(p => p.tags.some(t => t.tag === selectedTag.value))
 })

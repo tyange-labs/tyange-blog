@@ -5,4 +5,5 @@ export interface PostListItem {
   published_at: string
   tags: { tag: string, category: string }[]
   content: string
+  status?: string
 }

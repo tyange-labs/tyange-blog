@@ -4,13 +4,14 @@ import type { PostListItem } from '~~/shared/types/post-list-item.types'
 const route = useRoute()
 const slug = computed(() => route.params.slug as string)
 
-const { data: post } = await useFetch<PostListItem>(`/api/post/${slug.value}`)
+const { fetchPost } = useCmsApi()
+const { data: post } = await useLiveData<PostListItem | null>(`post:${slug.value}`, () => fetchPost(slug.value))
 
 useSeoMeta({
-  title: `${post.value?.title} | tyange-blog`,
-  ogTitle: post.value?.title,
-  description: post.value?.description,
-  ogDescription: post.value?.description,
+  title: () => post.value ? `${post.value.title} | tyange-blog` : 'tyange-blog',
+  ogTitle: () => post.value?.title,
+  description: () => post.value?.description,
+  ogDescription: () => post.value?.description,
   ogImage: '',
   twitterCard: 'summary_large_image',
 })
