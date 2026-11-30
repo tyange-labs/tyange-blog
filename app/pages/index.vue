@@ -14,6 +14,9 @@ const postList = computed<PostListItem[]>(() => {
   return posts.filter(p => p.tags.some(t => t.tag === selectedTag.value))
 })
 
+// 태그 버튼과 개수는 블로그에 보이는 글에서 센다. CMS /tags는 숨김 태그 글·초안까지 세서 목록과 어긋난다.
+const tagCounts = computed(() => countTags(data.value ?? []))
+
 function handleChangeSelectedTags(tag?: string) {
   if (!tag) {
     selectedTag.value = null
@@ -26,7 +29,7 @@ function handleChangeSelectedTags(tag?: string) {
 
 <template>
   <div class="mb-12 flex w-full flex-col gap-5">
-    <FilterWithTags :selected-tag="selectedTag" @handle-change-selected-tags="handleChangeSelectedTags" />
+    <FilterWithTags :selected-tag="selectedTag" :tags="tagCounts" @handle-change-selected-tags="handleChangeSelectedTags" />
     <PostCard v-for="item in postList" :key="item.post_id" :item="item" />
   </div>
 </template>

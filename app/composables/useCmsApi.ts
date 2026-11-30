@@ -1,6 +1,6 @@
 import type { PostListItem } from '~~/shared/types/post-list-item.types'
 import type { CMSResponse } from '~~/shared/types/response.types'
-import { hasHiddenTag, HIDDEN_TAGS } from '~~/shared/constants/hidden-tags'
+import { hasHiddenTag } from '~~/shared/constants/hidden-tags'
 
 export interface TagCount {
   tag: string
@@ -30,10 +30,19 @@ export function useCmsApi() {
     }
   }
 
-  async function fetchTags(): Promise<TagCount[]> {
-    const res = await $fetch<CMSResponse<TagCount[]>>('/tags?category=general', { baseURL })
-    return (res.data ?? []).filter(t => !HIDDEN_TAGS.includes(t.tag))
-  }
+  return { fetchPosts, fetchPost }
+}
 
-  return { fetchPosts, fetchPost, fetchTags }
+// 글 목록에 달린 general 태그를 세어 많은 순(같으면 이름순)으로.
+export function countTags(posts: PostListItem[]): TagCount[] {
+  const counts = new Map<string, number>()
+  for (const post of posts) {
+    for (const { tag, category } of post.tags) {
+      if (category === 'general')
+        counts.set(tag, (counts.get(tag) ?? 0) + 1)
+    }
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
 }
