@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { hasHiddenTag } from './shared/constants/hidden-tags'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -70,7 +71,7 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       crawlLinks: true,
-      routes: ['/', '/rss.xml'],
+      routes: ['/', '/robots.txt'],
     },
   },
   hooks: {
@@ -79,8 +80,8 @@ export default defineNuxtConfig({
       if (!base) return
       try {
         const res = await fetch(`${base}/posts`)
-        const json = await res.json() as { data?: { posts?: { post_id: string }[] } }
-        for (const post of json?.data?.posts ?? []) {
+        const json = await res.json() as { data?: { posts?: { post_id: string, tags?: { tag: string }[] }[] } }
+        for (const post of (json?.data?.posts ?? []).filter(p => !hasHiddenTag(p))) {
           ctx.routes.add(`/post/${post.post_id}`)
         }
       }

@@ -2,7 +2,8 @@
 const props = defineProps<{ selectedTag: string | null }>()
 const emits = defineEmits<{ (e: 'handleChangeSelectedTags', tag?: string): void }>()
 
-const { data, status } = await useFetch<CMSResponse<{ tag: string, count: number }[]>>('/api/tags')
+const { fetchTags } = useCmsApi()
+const { data, status } = await useLiveData('tags', fetchTags)
 
 const isLoading = computed(() => status.value === 'idle' || status.value === 'pending')
 
@@ -17,10 +18,10 @@ watch(() => props.selectedTag, (val) => {
 
 <template>
   <form ref="formRef" class="filter">
-    <div v-if="!isLoading && data?.data">
+    <div v-if="!isLoading && data">
       <input class="btn btn-xs btn-circle btn-soft btn-secondary" type="reset" value="×" @click="emits('handleChangeSelectedTags')">
       <input
-        v-for="tag in data.data"
+        v-for="tag in data"
         :key="tag.tag"
         :value="tag.tag"
         class="btn btn-sm btn-soft btn-secondary rounded-3xl"
