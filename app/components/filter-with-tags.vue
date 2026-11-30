@@ -1,11 +1,8 @@
 <script setup lang="ts">
-const props = defineProps<{ selectedTag: string | null }>()
+import type { TagCount } from '~/composables/useCmsApi'
+
+const props = defineProps<{ selectedTag: string | null, tags: TagCount[] }>()
 const emits = defineEmits<{ (e: 'handleChangeSelectedTags', tag?: string): void }>()
-
-const { fetchTags } = useCmsApi()
-const { data, status } = await useLiveData('tags', fetchTags)
-
-const isLoading = computed(() => status.value === 'idle' || status.value === 'pending')
 
 const formRef = ref<HTMLFormElement | null>(null)
 
@@ -18,10 +15,10 @@ watch(() => props.selectedTag, (val) => {
 
 <template>
   <form ref="formRef" class="filter">
-    <div v-if="!isLoading && data">
+    <div v-if="tags.length > 0">
       <input class="btn btn-xs btn-circle btn-soft btn-secondary" type="reset" value="×" @click="emits('handleChangeSelectedTags')">
       <input
-        v-for="tag in data"
+        v-for="tag in tags"
         :key="tag.tag"
         :value="tag.tag"
         class="btn btn-sm btn-soft btn-secondary rounded-3xl"
@@ -30,9 +27,6 @@ watch(() => props.selectedTag, (val) => {
         :aria-label="`${tag.tag} ${tag.count}`"
         @click="emits('handleChangeSelectedTags', tag.tag)"
       >
-    </div>
-    <div v-if="isLoading">
-      <span class="loading loading-spinner loading-md" />
     </div>
   </form>
 </template>
